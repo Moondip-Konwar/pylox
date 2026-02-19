@@ -1,22 +1,45 @@
 import sys
 
 class Lox:
+    had_error = False
     def __init__(self) -> None:
         if len(sys.argv) > 2:
             print("Usage: lox [script]")
         elif len(sys.argv) == 2:
-            self.run_script(sys.argv[1])
+            Lox.run_file(sys.argv[1])
         else:
-            self.run_prompt()
-    def run_script(self, path: str):
-        with open(path, 'r') as file:
-            print(file.readlines())
+            Lox.run_prompt()
 
-    def run_prompt(self):
+    @staticmethod
+    def run_file(path: str):
+        with open(path, 'r') as file:
+            Lox.run(file.read())
+        if Lox.had_error:
+            exit(65)
+
+    @staticmethod
+    def run_prompt():
         while True:
             line = input("> ")
             if not line:
                 break
+            Lox.run(line)
+            Lox.had_error = False
+
+    @staticmethod
+    def run(source: str):
+        print(f"Executing: {source}")
+
+    @staticmethod
+    def error(line: int, message: str):
+        Lox.report(line, "", message)
+
+    @staticmethod 
+    def report(line: int, where: str, message: str):
+        print(f"[line: {line}] Error {where}: {message}")
+        Lox.had_error = True
+
+
 
 if __name__ == "__main__":
     Lox()

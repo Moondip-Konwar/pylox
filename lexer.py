@@ -124,8 +124,29 @@ class Scanner:
         value: str = self.source[self.start + 1: self.current - 1]
         self.add_token(TokenType.STRING, value)
 
+    def peek_next(self) -> str:
+        if self.current + 1 >= len(self.source):
+            return '\0'
+        return self.source[self.current + 1]
+
+    def number(self):
+        while self.peek().isdigit():
+            self.advance()
+
+        # Look for fractional part
+        if self.peek() == '.' and self.peek_next().isdigit():
+            # Consume the .
+            self.advance()
+
+            while self.peek().isdigit():
+                self.advance()
+
+        self.add_token(TokenType.NUMBER, float(self.source[self.start: self.current]))
+        
+
+
     def scan_token(self):
-        c = self.advance()
+        c: str = self.advance()
         match c:
             # Single chars
             case '(':
@@ -182,7 +203,10 @@ class Scanner:
 
             # Default: Error
             case _:
-                Lox.error(self.line, f"Unexpected character: {c}")
+                if c.isdigit():
+                    self.number()
+                else:
+                    Lox.error(self.line, f"Unexpected character: {c}")
 
 
             

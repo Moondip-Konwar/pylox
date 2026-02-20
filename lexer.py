@@ -52,6 +52,25 @@ class TokenType(Enum):
 
     EOF = auto()
 
+KEYWORDS = {
+    "and": TokenType.AND,
+    "or": TokenType.OR,
+    "class": TokenType.CLASS,
+    "super": TokenType.SUPER,
+    "this": TokenType.THIS,
+    "fun": TokenType.FUN,
+    "return": TokenType.RETURN,
+    "if": TokenType.IF,
+    "else": TokenType.ELSE,
+    "true": TokenType.TRUE,
+    "false": TokenType.FALSE,
+    "nil": TokenType.NIL,
+    "for": TokenType.FOR,
+    "while": TokenType.WHILE,
+    "print": TokenType.PRINT,
+    "var": TokenType.VAR,
+}
+
 class Token:
     def __init__(self, type: TokenType, lexeme: str, literal: object, line: int) -> None:
         self.type = type
@@ -143,6 +162,13 @@ class Scanner:
 
         self.add_token(TokenType.NUMBER, float(self.source[self.start: self.current]))
         
+    def identifier(self):
+        while self.peek().isalnum():
+            self.advance()
+
+        text = self.source[self.start: self.current]
+        tokentype = KEYWORDS.get(text, TokenType.IDENTIFIER)
+        self.add_token(tokentype, text)
 
 
     def scan_token(self):
@@ -201,10 +227,12 @@ class Scanner:
             case '\n':
                 self.line += 1
 
-            # Default: Error
+            # Default: Number, Identifier, Error
             case _:
                 if c.isdigit():
                     self.number()
+                elif c.isalpha():
+                    self.identifier()
                 else:
                     Lox.error(self.line, f"Unexpected character: {c}")
 

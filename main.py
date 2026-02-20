@@ -1,4 +1,5 @@
 import sys
+import lexer
 
 class Lox:
     had_error = False
@@ -28,7 +29,9 @@ class Lox:
 
     @staticmethod
     def run(source: str):
-        print(f"Executing: {source}")
+        scanner = lexer.Scanner(source)
+        scanner.scan_tokens()
+        print(scanner.tokens)
 
     @staticmethod
     def error(line: int, message: str):

@@ -104,6 +104,7 @@ class Scanner:
     def scan_token(self):
         c = self.advance()
         match c:
+            # Single chars
             case '(':
                 self.add_token(TokenType.LEFT_PAREN, None)
             case ')':
@@ -124,6 +125,15 @@ class Scanner:
                 self.add_token(TokenType.SEMICOLON, None)
             case '*':
                 self.add_token(TokenType.STAR, None)
+            case '/':
+                # In case of comments like: // This is a comment
+                if self.match('/'):
+                    while self.peek() != '\n' and not self.is_at_end():
+                        self.advance()
+                else:
+                    self.add_token(TokenType.SLASH, None)
+
+            # Double chars
             case '!':
                 self.add_token(TokenType.BANG_EQUAL if self.match('=') else TokenType.BANG, None)
             case '=':
@@ -132,7 +142,25 @@ class Scanner:
                 self.add_token(TokenType.GREATER_EQUAL if self.match('=') else TokenType.GREATER, None)
             case '>':
                 self.add_token(TokenType.LESS_EQUAL if self.match('=') else TokenType.LESS, None)
+
+            # Newlines, whitespaces, etc
+            case ' ':
+                pass
+            case '\r':
+                pass
+            case '\t':
+                pass
+            case '\n':
+                self.line += 1
+
+            # Default: Error
             case _:
                 Lox.error(self.line, f"Unexpected character: {c}")
+
+    def peek(self) -> str:
+        if self.is_at_end():
+            return '\0'
+        return self.source[self.current]
+
             
 

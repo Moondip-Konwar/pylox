@@ -101,6 +101,29 @@ class Scanner:
         self.current += 1
         return True
 
+    def peek(self) -> str:
+        if self.is_at_end():
+            return '\0'
+        return self.source[self.current]
+
+    def string(self):
+
+        # Advance till the end of the string
+        while self.peek() != '"' and not self.is_at_end():
+            if self.peek() == '\n':
+                self.line += 1
+            self.advance()
+
+        if self.is_at_end():
+            Lox.error(self.line, "Unterminated string.")
+            return
+
+        # The closing "
+        self.advance()
+
+        value: str = self.source[self.start + 1: self.current - 1]
+        self.add_token(TokenType.STRING, value)
+
     def scan_token(self):
         c = self.advance()
         match c:
@@ -143,6 +166,10 @@ class Scanner:
             case '>':
                 self.add_token(TokenType.LESS_EQUAL if self.match('=') else TokenType.LESS, None)
 
+            # Multi chars
+            case '"':
+                self.string()
+
             # Newlines, whitespaces, etc
             case ' ':
                 pass
@@ -157,10 +184,6 @@ class Scanner:
             case _:
                 Lox.error(self.line, f"Unexpected character: {c}")
 
-    def peek(self) -> str:
-        if self.is_at_end():
-            return '\0'
-        return self.source[self.current]
 
             
 

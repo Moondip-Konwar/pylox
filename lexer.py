@@ -92,30 +92,43 @@ class Scanner:
         self.current += 1
         return c
 
+    def match(self, expected: str):
+        if self.is_at_end():
+            return False
+        if self.source[self.current] != expected:
+            return False
+        
+        self.current += 1
+        return True
 
     def scan_token(self):
         c = self.advance()
-        if c == '(':
-            self.add_token(TokenType.LEFT_PAREN, None)
-        elif c == ')':
-            self.add_token(TokenType.RIGHT_PAREN, None)
-        elif c == '{':
-            self.add_token(TokenType.LEFT_BRACE, None)
-        elif c == '}':
-            self.add_token(TokenType.RIGHT_BRACE, None)
-        elif c == ',':
-            self.add_token(TokenType.COMMA, None)
-        elif c == '.':
-            self.add_token(TokenType.DOT, None)
-        elif c == '-':
-            self.add_token(TokenType.MINUS, None)
-        elif c == '+':
-            self.add_token(TokenType.PLUS, None)
-        elif c == ';':
-            self.add_token(TokenType.SEMICOLON, None)
-        elif c == '*':
-            self.add_token(TokenType.STAR, None)
-        else:
-            Lox.error(self.line, f"Unexpected character: {c}")
+        match c:
+            case '(':
+                self.add_token(TokenType.LEFT_PAREN, None)
+            case ')':
+                self.add_token(TokenType.RIGHT_PAREN, None)
+            case '{':
+                self.add_token(TokenType.LEFT_BRACE, None)
+            case '}':
+                self.add_token(TokenType.RIGHT_BRACE, None)
+            case ',':
+                self.add_token(TokenType.COMMA, None)
+            case '.':
+                self.add_token(TokenType.DOT, None)
+            case '-':
+                self.add_token(TokenType.MINUS, None)
+            case '+':
+                self.add_token(TokenType.PLUS, None)
+            case ';':
+                self.add_token(TokenType.SEMICOLON, None)
+            case '*':
+                self.add_token(TokenType.STAR, None)
+            case '!':
+                self.add_token(TokenType.BANG_EQUAL if self.match('=') else TokenType.BANG, None)
+            case '=':
+                self.add_token(TokenType.EQUAL_EQUAL if self.match('=') else TokenType.EQUAL, None)
+            case _:
+                Lox.error(self.line, f"Unexpected character: {c}")
             
 

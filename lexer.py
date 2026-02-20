@@ -128,6 +128,10 @@ class Scanner:
                 self.add_token(TokenType.BANG_EQUAL if self.match('=') else TokenType.BANG, None)
             case '=':
                 self.add_token(TokenType.EQUAL_EQUAL if self.match('=') else TokenType.EQUAL, None)
+            case '<':
+                self.add_token(TokenType.GREATER_EQUAL if self.match('=') else TokenType.GREATER, None)
+            case '>':
+                self.add_token(TokenType.LESS_EQUAL if self.match('=') else TokenType.LESS, None)
             case _:
                 Lox.error(self.line, f"Unexpected character: {c}")
             

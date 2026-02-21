@@ -1,56 +1,6 @@
-from enum import Enum, auto
-
-from main import Lox
-
-class TokenType(Enum):
-
-    # Single char tokens
-    LEFT_PAREN = auto()
-    RIGHT_PAREN = auto()
-    LEFT_BRACE = auto()
-    RIGHT_BRACE = auto()
-    COMMA = auto()
-    DOT = auto()
-    MINUS = auto()
-    PLUS = auto()
-    SEMICOLON = auto()
-    SLASH = auto()
-    STAR = auto()
-
-    # One or Two char tokens
-    BANG = auto()
-    BANG_EQUAL = auto()
-    EQUAL = auto()
-    EQUAL_EQUAL = auto()
-    GREATER = auto()
-    GREATER_EQUAL = auto()
-    LESS = auto()
-    LESS_EQUAL = auto()
-
-    # Literals
-    IDENTIFIER = auto()
-    STRING = auto()
-    NUMBER = auto()
-
-    # Keywords
-    AND = auto()
-    OR = auto()
-    CLASS = auto()
-    SUPER = auto()
-    THIS = auto()
-    FUN = auto()
-    RETURN = auto()
-    IF = auto()
-    ELSE = auto()
-    TRUE = auto()
-    FALSE = auto()
-    NIL = auto()
-    FOR = auto()
-    WHILE = auto()
-    PRINT = auto()
-    VAR = auto()
-
-    EOF = auto()
+from token_types import TokenType
+from lox import Lox
+from token_class import Token
 
 KEYWORDS = {
     "and": TokenType.AND,
@@ -71,18 +21,7 @@ KEYWORDS = {
     "var": TokenType.VAR,
 }
 
-class Token:
-    def __init__(self, type: TokenType, lexeme: str, literal: object, line: int) -> None:
-        self.type = type
-        self.lexeme = lexeme
-        self.literal = literal
-        self.line = line
 
-    def to_string(self):
-        return f"{self.type} {self.lexeme} {self.literal}"
-    
-    def __repr__(self) -> str: # Custom method
-        return f"{self.type}({self.lexeme}, {self.literal})"
 
 class Scanner:
     def __init__(self, source: str) -> None:

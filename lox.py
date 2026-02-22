@@ -4,7 +4,7 @@ class Lox:
     had_error = False
     def __init__(self) -> None:
         if len(sys.argv) > 2:
-            print("Usage: lox [script]")
+            print("Usage: python3 lox.py [script]")
         elif len(sys.argv) == 2:
             Lox.run_file(sys.argv[1])
         else:

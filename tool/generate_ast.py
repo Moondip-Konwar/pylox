@@ -10,13 +10,13 @@ class GenerateAst:
         self.define_ast(output_dir, "Expr", [
         "Binary : Expr left, Token operator, Expr right",
         "Grouping : Expr expression",
-        "Literal : Object value",
+        "Literal : object value",
         "Unary : Token operator, Expr right"
         ]);
 
     @staticmethod
     def define_ast(output_dir: str, base_name: str, types: list[str]) -> None:
-        path: str = f"{output_dir}/{base_name}.py"
+        path: str = f"{output_dir}/{base_name.lower()}.py"
         with open(path, 'w') as file:
             file.write(f'class {base_name}:\n    def accept(self, visitor):\n        raise NotImplementedError()')
 
@@ -60,8 +60,9 @@ class GenerateAst:
             # self.operator = operator
             # self.right = right
             for field in fields:
+                typ: str = field.split(' ')[0] # Expr
                 name: str = field.split(' ')[1] # left
-                lines.append(f'\n        self.{name} = {name}')
+                lines.append(f'\n        self.{name}: {typ} = {name}')
 
             lines.append(f'\n\n    def accept(self, visitor: Visitor):\n        return visitor.visit_{class_name.lower()}(self)')
 

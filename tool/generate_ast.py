@@ -18,13 +18,24 @@ class GenerateAst:
     def define_ast(output_dir: str, base_name: str, types: list[str]) -> None:
         path: str = f"{output_dir}/{base_name}.py"
         with open(path, 'w') as file:
-            file.write('class Expr:\n    pass')
+            file.write(f'class {base_name}:\n    def accept(self, visitor):\n        raise NotImplementedError()')
+
+
+        GenerateAst.define_visitor(path, base_name, types)
 
         for c_type in types: # Using 'c_type' instead of 'type' because 'type' is a reserved keyword
             class_name: str = c_type.split(":")[0].strip()
             fields: str = c_type.split(":")[1].strip()
 
             GenerateAst.define_type(path, base_name, class_name, fields)
+
+    @staticmethod
+    def define_visitor(path: str, base_name: str, types: list[str]):
+        with open(path, 'a') as file:
+            file.write("\n\nclass Visitor:")
+            for c_type in types:
+                type_name: str = c_type.split(":")[0].strip()
+                file.write(f'\n    def visit_{type_name.lower()}(self, expr: {base_name}):\n        raise NotImplementedError()\n')
 
     @staticmethod 
     def define_type(path: str, base_name: str, class_name: str, field_list: str):
@@ -51,6 +62,8 @@ class GenerateAst:
             for field in fields:
                 name: str = field.split(' ')[1] # left
                 lines.append(f'\n        self.{name} = {name}')
+
+            lines.append(f'\n\n    def accept(self, visitor: Visitor):\n        return visitor.visit_{class_name.lower()}(self)')
 
             file.writelines(lines)
 
